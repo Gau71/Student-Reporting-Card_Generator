@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Student Reporting Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface2:#FFF9DB; --ink:#161616; --muted:#5C5C55;
+  --line:#2B2B26; --line-soft:#E9E4CC; --navy:#161616; --navy-dark:#111111; --gold:#FFD84D; --gold-soft:#FFF6CC; --on-primary:#FFFFFF;
+  --good:#161616; --good-soft:#FFF6CC; --bad:#161616; --bad-soft:#FFFFFF;
+  --shadow:0 4px 20px rgba(22,22,22,.06); color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0B0B0A; --surface:#171714; --surface2:#29271A; --ink:#FFFFFF; --muted:#CFCFC2; --line:#E8C93D; --line-soft:#3A3826; --navy:#FFD84D; --navy-dark:#0B0B0A; --gold:#FFD84D; --gold-soft:#29271A; --on-primary:#111111; --good:#FFD84D; --good-soft:#29271A; --bad:#FFFFFF; --bad-soft:#171714; --shadow:0 4px 20px rgba(0,0,0,.35); color-scheme:dark}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.5}
+button,input{font:inherit} button,input{min-height:44px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 40px}
+header{background:var(--navy-dark);color:#fff;margin:0 -16px;padding:22px 16px 18px;text-align:center;border-bottom:3px solid var(--gold)}
+header h1{font-family:"IBM Plex Serif",Georgia,serif;font-size:clamp(22px,5vw,30px);margin:0;letter-spacing:.02em}
+header p{margin:4px 0 0;color:var(--gold);font-size:14px;font-weight:600;letter-spacing:.04em}
+.modebar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+@media(max-width:520px){.modebar{grid-template-columns:1fr}}
+.mode-btn{background:var(--surface);border:1.5px solid var(--line-soft);border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--ink);font-weight:700;font-size:16px;text-align:center}
+.mode-btn.active{border-color:var(--gold);background:var(--gold);color:#161616}
+.panel{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+@media(max-width:520px){.panel{padding:16px}}
+.panel h2{font-size:18px;margin:0 0 14px}
+.hidden{display:none!important}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.hint{font-weight:400;color:var(--muted)}
+input[type=text],input[type=number],input[type=password]{width:100%;border:1.5px solid var(--line-soft);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink)}
+input:focus{outline:3px solid rgba(255,216,77,.40);border-color:var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:620px){.grid2,.grid3{grid-template-columns:1fr}}
+.field{margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid transparent;padding:10px 18px;font-weight:600;cursor:pointer;font-size:14px}
+.btn-navy{background:var(--navy);color:var(--on-primary)}
+.btn-ghost{background:transparent;border-color:var(--line-soft);color:var(--ink)}
+.btn-danger{background:var(--gold);color:#161616;border-color:var(--gold)}
+.btn-danger-ghost{background:transparent;border-color:var(--line-soft);color:var(--ink)}
+.btn-sm{min-height:38px;padding:6px 12px;font-size:13px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.msg{border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 14px;display:none}
+.msg.show{display:block}
+.msg.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--line-soft)}
+.msg.err{background:var(--bad-soft);color:var(--bad);border:1px solid var(--line)}
+.fnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.fnav button{border:1.5px solid var(--line-soft);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px;min-height:40px}
+.fnav button.active{background:var(--navy);border-color:var(--navy);color:var(--on-primary)}
+.lockrow{display:flex;justify-content:flex-end;margin-bottom:14px}
+.tablewrap{border:1px solid var(--line-soft);border-radius:10px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th{background:var(--surface2);text-align:left;padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line-soft)}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.rowactions{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:700px){
+  .tablewrap{border:none;overflow:visible}
+  table{min-width:0} table,tbody,tr,td{display:block;width:100%} thead{display:none}
+  tr{background:var(--surface);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  td{border:none;padding:3px 0;display:flex;justify-content:space-between;gap:16px}
+  td::before{content:attr(data-l);font-weight:600;color:var(--muted);font-size:12px}
+  td.num{text-align:right}
+  td.actions-cell{display:block} td.actions-cell::before{content:""}
+}
+.empty{border:1.5px dashed var(--line-soft);border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:14px;background:var(--surface2)}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.searchrow .grow{flex:1 1 200px}
+.card-block{border:1px solid var(--line-soft);border-radius:10px;padding:16px;background:var(--surface);margin-bottom:14px}
+.card-block h3{margin:0 0 10px;font-size:15px}
+/* Report card */
+.paper{background:#fff;color:#161616;border:1px solid #E9E4CC;border-radius:8px;margin-top:16px;overflow:hidden}
+.paper-head{background:#111111;color:#fff;text-align:center;padding:16px;border-bottom:3px solid #FFD84D}
+.paper-head .inst{font-family:"IBM Plex Serif",Georgia,serif;font-size:20px;font-weight:700;margin:0}
+.paper-head .ttl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#FFD84D;font-weight:700;margin:4px 0 0}
+.paper-head .cls{font-size:13px;color:#FFFFFF;margin:2px 0 0}
+.paper-body{padding:18px}
+@media(max-width:520px){.paper-body{padding:14px}}
+.paper-id{display:flex;flex-wrap:wrap;gap:6px 28px;border-bottom:2px solid #161616;padding-bottom:10px}
+.paper-id div{font-size:14px}
+.paper-id span{color:#5C5C55;font-size:11px;text-transform:uppercase;letter-spacing:.05em;display:block}
+table.marks{min-width:0;margin-top:10px;font-size:14px}
+table.marks th{background:#FFF9DB;color:#161616;text-transform:none;letter-spacing:0;font-size:13px;border:1px solid #DAD4B8;padding:8px 10px}
+table.marks td{border:1px solid #DAD4B8;padding:8px 10px;display:table-cell}
+table.marks tr{display:table-row}
+table.marks tbody{display:table-row-group}
+table.marks thead{display:table-header-group}
+table.marks tr.total-row td{background:#FFE98A;font-weight:700}
+.paper-total{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:14px;font-size:15px}
+@media print{
+  body{background:#fff}
+  .modebar,.no-print{display:none!important}
+  .wrap{max-width:100%;padding:0}
+  .panel{border:none;box-shadow:none;padding:0}
+  header{margin:0}
+  .paper{border:1px solid #000;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>STUDENT REPORTING CARD</h1>
+    <p>ITM GOI GWALIOR &nbsp;·&nbsp; B.TECH CSB</p>
+  </header>
+
+  <div class="modebar no-print">
+    <button class="mode-btn active" id="modeFacultyBtn">Faculty</button>
+    <button class="mode-btn" id="modeStudentBtn">Student</button>
+  </div>
+
+  <!-- Faculty PIN -->
+  <section class="panel" id="pinPanel">
+    <h2>Faculty Login</h2>
+    <div class="msg err" id="pinMsg" role="alert"></div>
+    <form id="pinForm" autocomplete="off">
+      <div class="field" style="max-width:300px">
+        <label for="pinInput">Enter PIN</label>
+        <input type="password" id="pinInput" inputmode="numeric" />
+      </div>
+      <div class="btnrow"><button type="submit" class="btn btn-navy">Login</button></div>
+    </form>
+  </section>
+
+  <!-- Faculty -->
+  <section class="panel hidden" id="facultyPanel">
+    <div class="lockrow no-print"><button class="btn btn-ghost btn-sm" id="lockBtn">Logout</button></div>
+    <nav class="fnav no-print" aria-label="Faculty">
+      <button data-sec="enter" class="active">Enter Data</button>
+      <button data-sec="all">All Data</button>
+      <button data-sec="search">Search</button>
+      <button data-sec="update">Update</button>
+      <button data-sec="delete">Delete</button>
+    </nav>
+
+    <div class="fsec" id="sec-enter">
+      <h2>Enter Data</h2>
+      <div class="msg" id="enterMsg" role="status"></div>
+      <form id="enterForm" autocomplete="off">
+        <div class="grid2">
+          <div class="field"><label for="eName">Student Name</label><input type="text" id="eName" required /></div>
+          <div class="field"><label for="eRoll">Roll Number</label><input type="text" id="eRoll" required /></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label for="eChem">Chemistry <span class="hint">/ 100</span></label><input type="number" id="eChem" min="0" max="100" step="1" required /></div>
+          <div class="field"><label for="eDisc">Discrete Structure <span class="hint">/ 100</span></label><input type="number" id="eDisc" min="0" max="100" step="1" required /></div>
+          <div class="field"><label for="eData">Data Structure <span class="hint">/ 100</span></label><input type="number" id="eData" min="0" max="100" step="1" required /></div>
+          <div class="field"><label for="eDig">Digital System <span class="hint">/ 100</span></label><input type="number" id="eDig" min="0" max="100" step="1" required /></div>
+          <div class="field"><label for="eOops">OOPs <span class="hint">/ 100</span></label><input type="number" id="eOops" min="0" max="100" step="1" required /></div>
+        </div>
+        <div class="btnrow">
+          <button type="submit" class="btn btn-navy">Save</button>
+          <button type="reset" class="btn btn-ghost">Clear</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="fsec hidden" id="sec-all">
+      <h2>All Data</h2>
+      <div class="msg" id="allMsg" role="status"></div>
+      <div id="allContainer"></div>
+    </div>
+
+    <div class="fsec hidden" id="sec-search">
+      <h2>Search</h2>
+      <div class="msg" id="fSearchMsg" role="status"></div>
+      <form class="searchrow" id="fSearchForm" autocomplete="off">
+        <div class="grow"><label for="fSearchRoll">Roll Number</label><input type="text" id="fSearchRoll" /></div>
+        <div style="align-self:end"><button type="submit" class="btn btn-navy">Search</button></div>
+      </form>
+      <div id="fSearchResult"></div>
+    </div>
+
+    <div class="fsec hidden" id="sec-update">
+      <h2>Update Data</h2>
+      <div class="msg" id="updateMsg" role="status"></div>
+      <form class="searchrow" id="updateFindForm" autocomplete="off">
+        <div class="grow"><label for="uFindRoll">Roll Number</label><input type="text" id="uFindRoll" /></div>
+        <div style="align-self:end"><button type="submit" class="btn btn-navy">Load</button></div>
+      </form>
+      <form id="updateForm" class="hidden" autocomplete="off" style="margin-top:18px">
+        <div class="grid2">
+          <div class="field"><label for="uName">Student Name</label><input type="text" id="uName" required /></div>
+          <div class="field"><label for="uRoll">Roll Number</label><input type="text" id="uRoll" required /></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label for="uChem">Chemistry <span class="hint">/ 100</span></label><input type="number" id="uChem" min="0" max="100" step="1" required /></div>
+          <div class="field"><label for="uDisc">Discrete Structure <span class="hint">/ 100</span></label><input type="number" id="uDisc" min="0" max="100" step="1" required /></div>
+          <div class="field"><label for="uData">Data Structure <span class="hint">/ 100</span></label><input type="number" id="uData" min="0" max="100" step="1" required /></div>
+          <div class="field"><label for="uDig">Digital System <span class="hint">/ 100</span></label><input type="number" id="uDig" min="0" max="100" step="1" required /></div>
+          <div class="field"><label for="uOops">OOPs <span class="hint">/ 100</span></label><input type="number" id="uOops" min="0" max="100" step="1" required /></div>
+        </div>
+        <input type="hidden" id="uIndex" />
+        <div class="btnrow">
+          <button type="submit" class="btn btn-navy">Save</button>
+          <button type="button" class="btn btn-ghost" id="updateCancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="fsec hidden" id="sec-delete">
+      <h2>Delete Data</h2>
+      <div class="msg" id="deleteMsg" role="status"></div>
+      <div class="card-block">
+        <h3>Delete Record</h3>
+        <form class="searchrow" id="deleteOneForm" autocomplete="off">
+          <div class="grow"><label for="dRoll">Roll Number</label><input type="text" id="dRoll" /></div>
+          <div style="align-self:end"><button type="submit" class="btn btn-danger-ghost">Delete</button></div>
+        </form>
+        <div id="deleteConfirmBox" style="margin-top:12px"></div>
+      </div>
+      <div class="card-block">
+        <h3>Delete All Data</h3>
+        <div id="deleteAllBox"><button class="btn btn-danger" id="deleteAllBtn">Delete All</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Student -->
+  <section class="panel hidden" id="studentPanel">
+    <h2>Search Result</h2>
+    <div class="msg" id="sSearchMsg" role="status"></div>
+    <form class="searchrow" id="sSearchForm" autocomplete="off">
+      <div class="grow"><label for="sRoll">Roll Number</label><input type="text" id="sRoll" /></div>
+      <div style="align-self:end"><button type="submit" class="btn btn-navy">Search</button></div>
+    </form>
+    <div id="sResult"></div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+var FACULTY_PIN = "101";
+var SUBJECTS = [
+  {key:"chem", label:"Chemistry"},
+  {key:"disc", label:"Discrete Structure"},
+  {key:"data", label:"Data Structure"},
+  {key:"dig",  label:"Digital System"},
+  {key:"oops", label:"OOPs"}
+];
+var students = [];
+var facultyUnlocked = false;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function totalOf(s){ return s.chem + s.disc + s.data + s.dig + s.oops; }
+function pctOf(s){ return totalOf(s) / 5; }
+function fmtPct(p){ return (Math.round(p*100)/100).toFixed(2).replace(/\.00$/,"") + "%"; }
+function findByRoll(roll){
+  var r = String(roll||"").trim().toLowerCase();
+  for(var i=0;i<students.length;i++){ if(students[i].roll.toLowerCase() === r) return i; }
+  return -1;
+}
+function showMsg(id, text, kind){
+  var el = $(id); if(!el) return;
+  el.textContent = text; el.className = "msg show " + (kind||"err");
+}
+function hideMsg(id){ var el=$(id); if(el){ el.className="msg"; el.textContent=""; } }
+
+function reportCardHTML(s){
+  var t = totalOf(s), p = pctOf(s);
+  var rows = SUBJECTS.map(function(sub){
+    return '<tr><td>'+esc(sub.label)+'</td><td class="num">100</td><td class="num">'+s[sub.key]+'</td></tr>';
+  }).join("");
+  return '<article class="paper">'+
+    '<div class="paper-head"><p class="inst">ITM GOI, GWALIOR</p><p class="ttl">Student Reporting Card</p><p class="cls">B.Tech CSB · 3rd Semester</p></div>'+
+    '<div class="paper-body">'+
+      '<div class="paper-id"><div><span>Name</span>'+esc(s.name)+'</div><div><span>Roll Number</span>'+esc(s.roll)+'</div></div>'+
+      '<table class="marks"><thead><tr><th>Subject</th><th class="num">Max Marks</th><th class="num">Marks Obtained</th></tr></thead><tbody>'+
+      rows +
+      '<tr class="total-row"><td>Total</td><td class="num">500</td><td class="num">'+t+'</td></tr>'+
+      '</tbody></table>'+
+      '<div class="paper-total"><span><b>Total:</b> '+t+' / 500</span><span><b>Percentage:</b> '+fmtPct(p)+'</span></div>'+
+    '</div></article>';
+}
+
+function setMode(mode){
+  var isF = mode === "faculty";
+  $("modeFacultyBtn").classList.toggle("active", isF);
+  $("modeStudentBtn").classList.toggle("active", !isF);
+  $("studentPanel").classList.toggle("hidden", isF);
+  if(isF){
+    $("pinPanel").classList.toggle("hidden", facultyUnlocked);
+    $("facultyPanel").classList.toggle("hidden", !facultyUnlocked);
+  } else {
+    $("pinPanel").classList.add("hidden");
+    $("facultyPanel").classList.add("hidden");
+  }
+}
+$("modeFacultyBtn").addEventListener("click", function(){ setMode("faculty"); });
+$("modeStudentBtn").addEventListener("click", function(){ setMode("student"); });
+
+$("pinForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if($("pinInput").value.trim() === FACULTY_PIN){
+    facultyUnlocked = true; hideMsg("pinMsg"); $("pinInput").value = "";
+    setMode("faculty"); renderAll();
+  } else {
+    showMsg("pinMsg", "Wrong PIN.", "err");
+  }
+});
+$("lockBtn").addEventListener("click", function(){ facultyUnlocked = false; setMode("faculty"); });
+
+function showSection(name){
+  document.querySelectorAll(".fnav button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-sec") === name); });
+  document.querySelectorAll(".fsec").forEach(function(sec){ sec.classList.add("hidden"); });
+  var el = $("sec-" + name); if(el) el.classList.remove("hidden");
+  if(name === "all") renderAll();
+  if(name === "delete") renderDeleteAll();
+}
+document.querySelectorAll(".fnav button").forEach(function(b){
+  b.addEventListener("click", function(){ showSection(b.getAttribute("data-sec")); });
+});
+
+function readMarks(prefix){
+  var ids = {chem:prefix+"Chem", disc:prefix+"Disc", data:prefix+"Data", dig:prefix+"Dig", oops:prefix+"Oops"};
+  var out = {};
+  for(var k in ids){
+    var raw = $(ids[k]).value.trim();
+    var n = Number(raw);
+    if(raw === "" || isNaN(n) || n < 0 || n > 100 || Math.floor(n) !== n){
+      return {error:"Marks must be between 0 and 100."};
+    }
+    out[k] = n;
+  }
+  return {marks:out};
+}
+
+$("enterForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = $("eName").value.trim(), roll = $("eRoll").value.trim();
+  if(!name || !roll){ showMsg("enterMsg","Enter name and roll number.","err"); return; }
+  if(findByRoll(roll) >= 0){ showMsg("enterMsg","Roll number already exists.","err"); return; }
+  var r = readMarks("e");
+  if(r.error){ showMsg("enterMsg", r.error, "err"); return; }
+  students.push({name:name, roll:roll, chem:r.marks.chem, disc:r.marks.disc, data:r.marks.data, dig:r.marks.dig, oops:r.marks.oops});
+  showMsg("enterMsg","Record saved.","ok");
+  e.target.reset(); $("eName").focus(); renderAll();
+});
+
+function renderAll(){
+  var c = $("allContainer"); if(!c) return;
+  if(!students.length){
+    c.innerHTML = '<div class="empty">No data entered.</div>';
+    return;
+  }
+  var rows = students.map(function(s,i){
+    return '<tr>'+
+      '<td data-l="Roll"><b>'+esc(s.roll)+'</b></td>'+
+      '<td data-l="Name">'+esc(s.name)+'</td>'+
+      '<td data-l="Chemistry" class="num">'+s.chem+'</td>'+
+      '<td data-l="Discrete" class="num">'+s.disc+'</td>'+
+      '<td data-l="Data" class="num">'+s.data+'</td>'+
+      '<td data-l="Digital" class="num">'+s.dig+'</td>'+
+      '<td data-l="OOPs" class="num">'+s.oops+'</td>'+
+      '<td data-l="Total" class="num"><b>'+totalOf(s)+'</b></td>'+
+      '<td data-l="%" class="num"><b>'+fmtPct(pctOf(s))+'</b></td>'+
+      '<td class="actions-cell"><span class="rowactions">'+
+        '<button class="btn btn-ghost btn-sm" data-act="view" data-i="'+i+'">View</button>'+
+        '<button class="btn btn-ghost btn-sm" data-act="edit" data-i="'+i+'">Update</button>'+
+        '<button class="btn btn-danger-ghost btn-sm" data-act="del" data-i="'+i+'">Delete</button>'+
+      '</span></td></tr>';
+  }).join("");
+  c.innerHTML = '<div class="tablewrap"><table><thead><tr><th>Roll</th><th>Name</th><th class="num">Chem</th><th class="num">Discrete</th><th class="num">Data</th><th class="num">Digital</th><th class="num">OOPs</th><th class="num">Total</th><th class="num">%</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div><div id="allCardSlot"></div>';
+}
+$("allContainer").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-act]") : null; if(!b) return;
+  var i = Number(b.getAttribute("data-i")); var s = students[i]; if(!s) return;
+  var act = b.getAttribute("data-act");
+  if(act === "view"){ $("allCardSlot").innerHTML = reportCardHTML(s); }
+  if(act === "edit"){ loadUpdate(i); showSection("update"); }
+  if(act === "del"){ students.splice(i,1); showMsg("allMsg","Record deleted.","ok"); renderAll(); }
+});
+
+function doSearch(rollVal, msgId, resultId){
+  var roll = String(rollVal||"").trim();
+  if(!roll){ showMsg(msgId,"Enter roll number.","err"); $(resultId).innerHTML=""; return; }
+  if(!students.length){ showMsg(msgId,"No data entered.","err"); $(resultId).innerHTML=""; return; }
+  var i = findByRoll(roll);
+  if(i < 0){ showMsg(msgId,"Record not found.","err"); $(resultId).innerHTML=""; return; }
+  hideMsg(msgId);
+  $(resultId).innerHTML = reportCardHTML(students[i]);
+}
+$("fSearchForm").addEventListener("submit", function(e){ e.preventDefault(); doSearch($("fSearchRoll").value,"fSearchMsg","fSearchResult"); });
+$("sSearchForm").addEventListener("submit", function(e){ e.preventDefault(); doSearch($("sRoll").value,"sSearchMsg","sResult"); });
+
+function loadUpdate(i){
+  var s = students[i]; if(!s) return;
+  $("uIndex").value = i;
+  $("uName").value = s.name; $("uRoll").value = s.roll;
+  $("uChem").value = s.chem; $("uDisc").value = s.disc; $("uData").value = s.data;
+  $("uDig").value = s.dig; $("uOops").value = s.oops;
+  $("updateForm").classList.remove("hidden");
+}
+$("updateFindForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(!students.length){ showMsg("updateMsg","No data entered.","err"); return; }
+  var i = findByRoll($("uFindRoll").value.trim());
+  if(i < 0){ showMsg("updateMsg","Record not found.","err"); $("updateForm").classList.add("hidden"); return; }
+  hideMsg("updateMsg"); loadUpdate(i);
+});
+$("updateCancel").addEventListener("click", function(){ $("updateForm").classList.add("hidden"); hideMsg("updateMsg"); });
+$("updateForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var i = Number($("uIndex").value);
+  if(isNaN(i) || !students[i]){ showMsg("updateMsg","Load a record first.","err"); return; }
+  var name = $("uName").value.trim(), roll = $("uRoll").value.trim();
+  if(!name || !roll){ showMsg("updateMsg","Enter name and roll number.","err"); return; }
+  var dup = findByRoll(roll);
+  if(dup >= 0 && dup !== i){ showMsg("updateMsg","Roll number already exists.","err"); return; }
+  var r = readMarks("u");
+  if(r.error){ showMsg("updateMsg", r.error, "err"); return; }
+  students[i] = {name:name, roll:roll, chem:r.marks.chem, disc:r.marks.disc, data:r.marks.data, dig:r.marks.dig, oops:r.marks.oops};
+  showMsg("updateMsg","Record updated.","ok");
+  $("updateForm").classList.add("hidden"); $("uFindRoll").value = ""; renderAll();
+});
+
+function renderDeleteAll(){
+  $("deleteAllBox").innerHTML = '<button class="btn btn-danger" id="deleteAllBtn"'+(students.length?"":" disabled style=\"opacity:.5\"")+'>Delete All</button>';
+  var b = $("deleteAllBtn"); if(b) b.addEventListener("click", confirmDeleteAll);
+}
+function confirmDeleteAll(){
+  if(!students.length) return;
+  $("deleteAllBox").innerHTML = '<span style="display:inline-flex;gap:10px;flex-wrap:wrap;align-items:center"><span>Delete all '+students.length+' record(s)?</span><button class="btn btn-danger btn-sm" id="deleteAllYes">Yes</button><button class="btn btn-ghost btn-sm" id="deleteAllNo">Cancel</button></span>';
+  $("deleteAllYes").addEventListener("click", function(){
+    students = []; showMsg("deleteMsg","All data deleted.","ok");
+    $("deleteConfirmBox").innerHTML = ""; renderAll(); renderDeleteAll();
+  });
+  $("deleteAllNo").addEventListener("click", renderDeleteAll);
+}
+$("deleteOneForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var roll = $("dRoll").value.trim(); var box = $("deleteConfirmBox");
+  if(!roll){ showMsg("deleteMsg","Enter roll number.","err"); box.innerHTML=""; return; }
+  var i = findByRoll(roll);
+  if(i < 0){ showMsg("deleteMsg","Record not found.","err"); box.innerHTML=""; return; }
+  hideMsg("deleteMsg");
+  var s = students[i];
+  box.innerHTML = '<p style="margin:0 0 10px">Delete <b>'+esc(s.name)+'</b> (Roll '+esc(s.roll)+')?</p><span style="display:inline-flex;gap:10px"><button class="btn btn-danger btn-sm" id="delOneYes">Yes</button><button class="btn btn-ghost btn-sm" id="delOneNo">Cancel</button></span>';
+  $("delOneYes").addEventListener("click", function(){
+    var idx = findByRoll(s.roll); if(idx >= 0) students.splice(idx,1);
+    box.innerHTML = ""; $("dRoll").value = "";
+    showMsg("deleteMsg","Record deleted.","ok"); renderAll(); renderDeleteAll();
+  });
+  $("delOneNo").addEventListener("click", function(){ box.innerHTML = ""; });
+});
+
+renderAll(); renderDeleteAll();
+})();
+</script>
+</body>
+</html>
